@@ -9,34 +9,30 @@ jobs:
         with:
           java-version: '17'
           distribution: 'temurin'
-      - name: Generate Files
+      - name: Generate Project
         run: |
           mkdir -p app/src/main/java/com/ornek/tvgateway
           printf "pluginManagement { repositories { google(); mavenCentral(); gradlePluginPortal() } }\ndependencyResolutionManagement { repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS); repositories { google(); mavenCentral() } }\nrootProject.name = 'TVGateway'\ninclude ':app'\n" > settings.gradle
           printf "org.gradle.jvmargs=-Xmx2048m\nandroid.useAndroidX=true\n" > gradle.properties
           printf "plugins { id 'com.android.application' version '8.2.2' apply false; id 'org.jetbrains.kotlin.android' version '1.9.22' apply false }\n" > build.gradle
           printf "plugins { id 'com.android.application'; id 'org.jetbrains.kotlin.android' }\nandroid { namespace 'com.ornek.tvgateway'; compileSdk 34; defaultConfig { applicationId 'com.ornek.tvgateway'; minSdk 26; targetSdk 34; versionCode 1; versionName '1.0' }; compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }; kotlinOptions { jvmTarget = '17' } }\ndependencies { implementation 'androidx.core:core-ktx:1.12.0'; implementation 'androidx.appcompat:appcompat:1.6.1' }\n" > app/build.gradle
-          cat << 'EOF' > app/src/main/AndroidManifest.xml
-          <?xml version="1.0" encoding="utf-8"?>
-          <manifest xmlns:android="http://android.com">
-              <uses-permission android:name="android.permission.INTERNET" />
-              <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
-              <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
-              <uses-feature android:name="android.software.leanback" android:required="true" />
-              <uses-feature android:name="android.hardware.touchscreen" android:required="false" />
-              <application android:label="TV PS4 Gecidi" android:theme="@style/Theme.AppCompat.NoActionBar">
-                  <activity android:name=".MainActivity" android:exported="true">
-                      <intent-filter>
-                          <action android:name="android.intent.action.MAIN" />
-                          <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
-                      </intent-filter>
-                  </activity>
-                  <service android:name=".GatewayVpnService" android:permission="android.permission.BIND_VPN_SERVICE" android:exported="true">
-                      <intent-filter><action android:name="android.net.VpnService" /></intent-filter>
-                  </service>
-              </application>
-          </manifest>
-          EOF
+          echo '<?xml version="1.0" encoding="utf-8"?>' > app/src/main/AndroidManifest.xml
+          echo '<manifest xmlns:android="http://android.com">' >> app/src/main/AndroidManifest.xml
+          echo '    <uses-permission android:name="android.permission.INTERNET" />' >> app/src/main/AndroidManifest.xml
+          echo '    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />' >> app/src/main/AndroidManifest.xml
+          echo '    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />' >> app/src/main/AndroidManifest.xml
+          echo '    <uses-feature android:name="android.software.leanback" android:required="true" />' >> app/src/main/AndroidManifest.xml
+          echo '    <uses-feature android:name="android.hardware.touchscreen" android:required="false" />' >> app/src/main/AndroidManifest.xml
+          echo '    <application android:label="TV PS4 Gecidi" android:theme="@style/Theme.AppCompat.NoActionBar">' >> app/src/main/AndroidManifest.xml
+          echo '        <activity android:name=".MainActivity" android:exported="true">' >> app/src/main/AndroidManifest.xml
+          echo '            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LEANBACK_LAUNCHER" /></intent-filter>' >> app/src/main/AndroidManifest.xml
+          echo '        </activity>' >> app/src/main/AndroidManifest.xml
+          echo '        <service android:name=".GatewayVpnService" android:permission="android.permission.BIND_VPN_SERVICE" android:exported="true">' >> app/src/main/AndroidManifest.xml
+          echo '            <intent-filter><action android:name="android.net.VpnService" /></intent-filter>' >> app/src/main/AndroidManifest.xml
+          echo '        </service>' >> app/src/main/AndroidManifest.xml
+          echo '    </application>' >> app/src/main/AndroidManifest.xml
+          echo '</manifest>' >> app/src/main/AndroidManifest.xml
+
           cat << 'EOF' > app/src/main/java/com/ornek/tvgateway/MainActivity.kt
           package com.ornek.tvgateway
           import android.app.Activity
@@ -74,6 +70,7 @@ jobs:
               }
           }
           EOF
+
           cat << 'EOF' > app/src/main/java/com/ornek/tvgateway/GatewayVpnService.kt
           package com.ornek.tvgateway
           import android.content.Intent
@@ -126,7 +123,8 @@ jobs:
               override fun onDestroy() { isRunning = false; vpnInterface?.close(); executor.shutdownNow(); super.onDestroy() }
           }
           EOF
-      - uses: gradle/actions/setup-gradle@v3
+
+      - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.5'
       - run: gradle assembleDebug
